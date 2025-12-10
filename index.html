@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Rust Small Furnace Wood Calculator</title>
+</head>
+<body>
+  <h1>Rust Small Furnace Wood Calculator</h1>
+
+  <label>Metal Ore: <input id="metal" type="number" value="0"></label><br>
+  <label>Sulfur Ore: <input id="sulfur" type="number" value="0"></label><br>
+  <label>HQM Ore: <input id="hqm" type="number" value="0"></label><br><br>
+
+  <button onclick="calc()">Calculate Wood</button>
+
+  <h2>Results</h2>
+  <p id="metalResult"></p>
+  <p id="sulfurResult"></p>
+  <p id="hqmResult"></p>
+  <p id="totalResult" style="font-weight:bold;"></p>
+
+  <script>
+    function calc() {
+      const M = Number(document.getElementById('metal').value)  || 0;
+      const S = Number(document.getElementById('sulfur').value) || 0;
+      const H = Number(document.getElementById('hqm').value)    || 0;
+
+      const woodMetal  = Math.ceil(M * 5/3);
+      const woodSulfur = Math.ceil(S * 5/6);
+      const woodHQM    = Math.ceil(H * 10/3);
+      const totalWood  = woodMetal + woodSulfur + woodHQM;
+
+      document.getElementById('metalResult').textContent  = `Wood for Metal:  ${woodMetal}`;
+      document.getElementById('sulfurResult').textContent = `Wood for Sulfur: ${woodSulfur}`;
+      document.getElementById('hqmResult').textContent    = `Wood for HQM:    ${woodHQM}`;
+      document.getElementById('totalResult').textContent  = `Total Wood:      ${totalWood}`;
+    }
+  </script>
+</body>
+</html>
