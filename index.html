@@ -2,21 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Rust Small Furnace Wood Calculator</title>
+  <title>Rust Furnace Calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
-      --bg: #050816;
-      --bg-card: #0b1020;
-      --accent: #facc15;
-      --accent-soft: rgba(250, 204, 21, 0.1);
+      --bg: #050608;
+      --panel: #101218;
+      --panel-alt: #151821;
+      --accent: #f97316;
+      --accent-soft: rgba(249,115,22,0.14);
+      --accent-strong: #ea580c;
+      --border: #27272f;
+      --border-soft: rgba(75,85,99,0.6);
       --text: #f9fafb;
       --text-muted: #9ca3af;
-      --danger: #f97373;
-      --border: #1f2937;
-      --radius-lg: 18px;
-      --radius-xl: 24px;
-      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --danger: #f87171;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 40px rgba(0,0,0,0.75);
     }
 
     * {
@@ -26,72 +29,160 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
-        "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, #1f2937 0, #050816 50%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
+      background:
+        linear-gradient(135deg, rgba(15,23,42,0.95), rgba(10,10,12,1)),
+        radial-gradient(circle at top left, rgba(249,115,22,0.25), transparent 55%);
+      background-blend-mode: overlay;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15,23,42,0.65) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.65) 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: 0.25;
+      mix-blend-mode: soft-light;
+      z-index: 0;
     }
 
     .app {
       width: 100%;
       max-width: 520px;
-      padding: 20px 16px 32px;
+      padding: 20px 14px 32px;
+      position: relative;
+      z-index: 1;
     }
 
     header {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .logo {
-      height: 40px;
-      width: 40px;
-      border-radius: 16px;
-      background: radial-gradient(circle at 30% 10%, #facc15, #fb923c 55%, #7c2d12 100%);
+      height: 42px;
+      width: 42px;
+      border-radius: 10px;
+      background:
+        linear-gradient(145deg, #1f2937, #020617);
+      border: 1px solid rgba(75,85,99,0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-    }
-
-    h1 {
-      font-size: 1.4rem;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-
-    h1 span.small {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-top: 2px;
-    }
-
-    .card {
-      background: linear-gradient(145deg, #020617, #020617, #020617);
-      border-radius: var(--radius-xl);
-      padding: 16px 16px 18px;
-      box-shadow: var(--shadow-soft);
-      border: 1px solid rgba(148, 163, 184, 0.05);
-      margin-bottom: 16px;
+      font-size: 20px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.8);
       position: relative;
       overflow: hidden;
     }
 
-    .card::before {
+    .logo::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at top left, rgba(250, 204, 21, 0.08), transparent 55%);
-      opacity: 1;
+      background: radial-gradient(circle at 30% 10%, rgba(249,115,22,0.7), transparent 60%);
+      opacity: 0.9;
+      mix-blend-mode: screen;
+    }
+
+    .logo span {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    h1 span.title-main {
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    h1 span.title-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    /* Furnace type toggle */
+    .furnace-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .furnace-btn {
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15,23,42,0.96);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .furnace-btn span.icon {
+      font-size: 0.9rem;
+    }
+
+    .furnace-btn.active {
+      border-color: var(--accent);
+      background: radial-gradient(circle at top, var(--accent-soft), #020617);
+      color: #fefce8;
+      box-shadow: 0 0 18px rgba(249,115,22,0.45);
+    }
+
+    .furnace-btn:active {
+      transform: translateY(1px);
+    }
+
+    .card {
+      background: radial-gradient(
+          circle at top,
+          rgba(249,115,22,0.16),
+          transparent 55%
+        ),
+        linear-gradient(135deg, var(--panel), var(--panel-alt));
+      border-radius: var(--radius-xl);
+      padding: 16px 14px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(31,41,55,0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px dashed rgba(75,85,99,0.7);
+      opacity: 0.3;
       pointer-events: none;
     }
 
@@ -100,49 +191,45 @@
       z-index: 1;
     }
 
-    .pill-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      font-size: 0.75rem;
-    }
-
-    .pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(8px);
-      background: rgba(15, 23, 42, 0.75);
-    }
-
-    .pill span.emoji {
-      font-size: 0.95rem;
-    }
-
     .section-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #e5e7eb;
+    }
+
+    .section-title span.label-right {
+      font-size: 0.68rem;
+      color: var(--accent);
+      background: rgba(15,23,42,0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(55,65,81,0.9);
+      padding: 3px 9px;
     }
 
     .section-subtitle {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       margin-bottom: 12px;
+    }
+
+    .section-subtitle code {
+      font-size: 0.7rem;
+      background: rgba(15,23,42,0.9);
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid rgba(55,65,81,0.8);
     }
 
     .inputs-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     @media (min-width: 460px) {
@@ -152,17 +239,18 @@
     }
 
     .input-group {
-      background: rgba(15, 23, 42, 0.9);
+      background: linear-gradient(145deg, #020617, #020617);
       border-radius: var(--radius-lg);
-      padding: 8px 10px 10px;
+      padding: 7px 9px 9px;
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 4px;
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.9);
     }
 
     .input-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
@@ -177,21 +265,21 @@
     }
 
     .input-label span.tag {
-      font-size: 0.7rem;
-      padding: 1px 7px;
+      font-size: 0.68rem;
+      padding: 1px 6px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      border: 1px solid rgba(55,65,81,0.9);
+      background: rgba(15,23,42,0.9);
     }
 
     .input-group input[type="number"] {
       margin-top: 2px;
       padding: 6px 8px;
-      border-radius: 10px;
-      border: 1px solid rgba(55, 65, 81, 0.9);
-      background: rgba(15, 23, 42, 0.95);
+      border-radius: 7px;
+      border: 1px solid rgba(55,65,81,0.9);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.9), #020617);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
       width: 100%;
       -moz-appearance: textfield;
@@ -206,58 +294,85 @@
     .preset-row {
       display: flex;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .chip-button {
       flex: 1;
-      padding: 6px 8px;
+      padding: 7px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(55, 65, 81, 0.9);
-      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-soft);
+      background: rgba(15,23,42,0.96);
       color: var(--text-muted);
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
       cursor: pointer;
       user-select: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
-    .chip-button span {
+    .chip-button span.icon {
       font-size: 0.9rem;
     }
 
     .chip-button:active {
       transform: translateY(1px);
-      background: rgba(15, 23, 42, 1);
+      background: rgba(15,23,42,1);
+      border-color: var(--accent);
     }
+
+    .warning {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--danger);
+      display: none;
+    }
+    .warning.show { display: block; }
 
     .divider {
       margin: 14px 0 10px;
-      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      border-top: 1px solid rgba(31,41,55,0.95);
+      position: relative;
+    }
+
+    .divider::before {
+      content: "FURNACE OUTPUT";
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 8px;
+      background: radial-gradient(circle at top, #020617, #020617);
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,0.8);
     }
 
     .results {
       display: grid;
       grid-template-columns: 1.1fr 1.1fr;
-      column-gap: 10px;
+      column-gap: 9px;
       row-gap: 8px;
-      align-items: stretch;
       margin-top: 6px;
     }
 
     .result-main {
       grid-column: 1 / -1;
-      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.15), rgba(15, 23, 42, 0.98));
-      border-radius: 18px;
-      padding: 10px 12px;
-      border: 1px solid rgba(250, 204, 21, 0.4);
+      background:
+        radial-gradient(circle at top, var(--accent-soft), transparent 60%),
+        linear-gradient(135deg, #020617, #111827);
+      border-radius: 16px;
+      padding: 10px 11px;
+      border: 1px solid rgba(248,250,252,0.08);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .result-main-left {
@@ -267,10 +382,10 @@
     }
 
     .result-main-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: rgba(248, 250, 252, 0.8);
+      letter-spacing: 0.16em;
+      color: rgba(248,250,252,0.85);
     }
 
     .result-main-value {
@@ -278,29 +393,36 @@
       font-weight: 700;
       display: flex;
       align-items: baseline;
-      gap: 3px;
+      gap: 4px;
     }
 
     .result-main-value span.unit {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
-      color: rgba(248, 250, 252, 0.8);
+      letter-spacing: 0.16em;
+      color: rgba(248,250,252,0.7);
     }
 
     .result-main-hint {
-      font-size: 0.78rem;
-      color: rgba(248, 250, 252, 0.85);
+      font-size: 0.74rem;
+      color: rgba(248,250,252,0.8);
+    }
+
+    .result-main-icon {
+      font-size: 1.9rem;
+      filter: drop-shadow(0 0 12px rgba(249,115,22,0.6));
     }
 
     .result-chip {
-      background: rgba(15, 23, 42, 0.9);
-      border-radius: 14px;
-      padding: 8px 9px;
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 12px;
+      padding: 7px 8px;
+      border: 1px solid rgba(31,41,55,0.95);
       display: flex;
       flex-direction: column;
       gap: 2px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.9);
     }
 
     .result-chip-header {
@@ -310,66 +432,178 @@
       color: var(--text-muted);
     }
 
-    .result-chip-value {
-      font-size: 0.98rem;
-      font-weight: 600;
-      margin-top: 2px;
+    .result-chip-header span.left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .result-chip span.emoji {
+    .result-chip-header span.icon {
       font-size: 0.95rem;
+    }
+
+    .result-chip-value {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     .ratios-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
-      font-size: 0.72rem;
+      margin-top: 8px;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
     .ratio-pill {
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px dashed rgba(75, 85, 99, 0.9);
+      background: rgba(15,23,42,0.96);
+      border: 1px dashed rgba(75,85,99,0.9);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Stacks + Per-slot row */
+    .stacks-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .stacks-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .stacks-card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: 14px;
+      border: 1px solid rgba(31,41,55,0.95);
+      padding: 8px 9px;
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.9);
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stacks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .stacks-header span.left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stacks-header span.icon {
+      font-size: 0.9rem;
+    }
+
+    .stacks-body {
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stacks-main {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .stacks-note {
+      font-size: 0.7rem;
+      color: rgba(156,163,175,0.9);
+    }
+
+    /* Copy summary section */
+    .copy-row {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .copy-button {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: radial-gradient(circle at top, rgba(249,115,22,0.16), rgba(15,23,42,0.98));
+      color: #fefce8;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+    }
+
+    .copy-button span.icon {
+      font-size: 0.9rem;
+    }
+
+    .copy-button:active {
+      transform: translateY(1px);
+      border-color: var(--accent);
+    }
+
+    .copy-status {
+      font-size: 0.7rem;
+      color: rgba(248,250,252,0.85);
+      min-height: 1em;
     }
 
     .footer-note {
-      margin-top: 10px;
-      font-size: 0.7rem;
-      color: rgba(148, 163, 184, 0.9);
+      margin-top: 9px;
+      font-size: 0.68rem;
+      color: rgba(148,163,184,0.9);
       display: flex;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
     }
 
     .footer-note span.seed {
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(55, 65, 81, 0.9);
-      font-size: 0.68rem;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 0.64rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.12em;
+      color: var(--accent-strong);
     }
 
-    .warning {
-      margin-top: 6px;
-      font-size: 0.72rem;
-      color: var(--danger);
-      display: none;
+    .footer-note a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    .warning.show {
-      display: block;
+    .footer-note a:hover {
+      text-decoration: underline;
     }
 
     @media (prefers-color-scheme: light) {
       body {
-        background: radial-gradient(circle at top, #e5e7eb 0, #020617 55%);
+        background:
+          linear-gradient(135deg, #e5e7eb, #020617);
       }
     }
   </style>
@@ -377,173 +611,326 @@
 <body>
   <div class="app">
     <header>
-      <div class="logo">🔥</div>
+      <div class="logo">
+        <span>⛏️</span>
+      </div>
       <h1>
-        Rust Furnace Calculator
-        <span class="small">Small furnace • wood needed for ore stacks</span>
+        <span class="title-main">Rust Furnace Calculator</span>
+        <span class="title-sub">Wood Requirement & Smelt Time</span>
       </h1>
     </header>
 
-    <!-- INPUT CARD -->
+    <!-- Furnace type selector -->
+    <div class="furnace-toggle">
+      <button class="furnace-btn active" data-type="small" id="btn-small">
+        <span class="icon">🔥</span>
+        <span>Small Furnace</span>
+      </button>
+      <button class="furnace-btn" data-type="large" id="btn-large">
+        <span class="icon">🏭</span>
+        <span>Large Furnace</span>
+      </button>
+      <button class="furnace-btn" data-type="electric" id="btn-electric">
+        <span class="icon">⚡</span>
+        <span>Electric</span>
+      </button>
+    </div>
+
     <section class="card">
       <div class="card-content">
-        <div class="pill-row">
-          <div class="pill">
-            <span class="emoji">⛏️</span>
-            <span>10k-hour rust nerd mode</span>
-          </div>
-          <div class="pill">
-            <span class="emoji">📱</span>
-            <span>Mobile friendly</span>
-          </div>
-        </div>
 
         <div class="section-title">
-          <span>Ore amounts</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">per small furnace session</span>
+          <span>Ore Input</span>
+          <span class="label-right" id="furnaceLabel">Small Furnace • Vanilla</span>
         </div>
-        <div class="section-subtitle">
-          Enter how much ore you want to smelt. We’ll auto-calculate the **minimum wood** you should bring
-          (rounded up, so you don’t get scuffed at 3 HP on the door).
+
+        <div class="section-subtitle" id="subtitleText">
+          Enter the total Ore you want to smelt. Calculator uses Small Furnace Vanilla Rust ratios and
+          rounds up. Ratios are shown as <code>Wood → Ore</code>.
         </div>
 
         <div class="inputs-grid">
           <div class="input-group">
             <div class="input-label">
-              <span class="name">Metal Ore 🧱</span>
-              <span class="tag">5 wood → 3 ore</span>
+              <span class="name">
+                <span>Metal Ore</span>
+              </span>
+              <span class="tag" id="tagMetal">5 Wood → 3 Ore</span>
             </div>
             <input id="metal" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 600">
           </div>
 
           <div class="input-group">
             <div class="input-label">
-              <span class="name">Sulfur Ore 💛</span>
-              <span class="tag">5 wood → 6 ore</span>
+              <span class="name">
+                <span>Sulfur Ore</span>
+              </span>
+              <span class="tag" id="tagSulfur">5 Wood → 6 Ore</span>
             </div>
             <input id="sulfur" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 1200">
           </div>
 
           <div class="input-group">
             <div class="input-label">
-              <span class="name">HQM Ore 💎</span>
-              <span class="tag">10 wood → 3 ore</span>
+              <span class="name">
+                <span>HQM Ore</span>
+              </span>
+              <span class="tag" id="tagHqm">10 Wood → 3 Ore</span>
             </div>
             <input id="hqm" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 200">
           </div>
         </div>
 
         <div class="preset-row">
-          <button class="chip-button" type="button" id="preset-metal">
-            <span>🧱</span> 600 Metal (1k wood)
+          <button class="chip-button" id="preset-metal" type="button">
+            <span class="icon">⚙️</span>
+            <span>600 Metal</span>
           </button>
-          <button class="chip-button" type="button" id="preset-sulfur">
-            <span>💛</span> 1200 Sulfur (1k wood)
+          <button class="chip-button" id="preset-sulfur" type="button">
+            <span class="icon">🟨</span>
+            <span>1200 Sulfur</span>
           </button>
-          <button class="chip-button" type="button" id="preset-clear">
-            <span>🧹</span> Clear
+          <button class="chip-button" id="preset-clear" type="button">
+            <span class="icon">🧹</span>
+            <span>Clear</span>
           </button>
         </div>
 
         <p id="warning" class="warning">
-          ⚠️ Negative or invalid values reset to 0. Only whole ore counts for smelting math.
+          ⚠️ Negative or invalid values are treated as 0. Only whole Ore counts toward smelting.
         </p>
 
         <div class="divider"></div>
 
-        <!-- RESULTS -->
-        <div class="section-title">
-          <span>Results</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="sessionLabel">Waiting for input…</span>
+        <div class="section-title" style="margin-bottom:4px;">
+          <span id="resultsTitle">Results</span>
+          <span style="font-size:0.7rem; color:var(--text-muted);" id="sessionLabel">
+            Waiting for input…
+          </span>
         </div>
 
         <div class="results">
           <div class="result-main">
             <div class="result-main-left">
-              <span class="result-main-label">Total wood required</span>
+              <span class="result-main-label" id="totalLabel">Total Wood Required</span>
               <div class="result-main-value">
                 <span id="totalWood">0</span>
-                <span class="unit">wood</span>
+                <span class="unit" id="totalUnit">WOOD</span>
               </div>
-              <span class="result-main-hint" id="burnSummary">Add ore to see burn time & efficiency.</span>
+              <span class="result-main-hint" id="burnSummary">
+                Add Ore to calculate burn time and stack info.
+              </span>
             </div>
-            <div style="font-size: 2.1rem;">🪵</div>
+            <div class="result-main-icon">🪵</div>
           </div>
 
           <div class="result-chip">
             <div class="result-chip-header">
-              <span><span class="emoji">🧱</span> Metal</span>
-              <span id="metalOreLabel">0 ore</span>
+              <span class="left">
+                <span class="icon">⚙️</span>
+                <span>Metal</span>
+              </span>
+              <span id="metalOreLabel">0 Ore</span>
             </div>
-            <div class="result-chip-value" id="metalWood">0 wood</div>
+            <div class="result-chip-value" id="metalWood">0 Wood</div>
           </div>
 
           <div class="result-chip">
             <div class="result-chip-header">
-              <span><span class="emoji">💛</span> Sulfur</span>
-              <span id="sulfurOreLabel">0 ore</span>
+              <span class="left">
+                <span class="icon">🟨</span>
+                <span>Sulfur</span>
+              </span>
+              <span id="sulfurOreLabel">0 Ore</span>
             </div>
-            <div class="result-chip-value" id="sulfurWood">0 wood</div>
+            <div class="result-chip-value" id="sulfurWood">0 Wood</div>
           </div>
 
           <div class="result-chip">
             <div class="result-chip-header">
-              <span><span class="emoji">💎</span> HQM</span>
-              <span id="hqmOreLabel">0 ore</span>
+              <span class="left">
+                <span class="icon">💎</span>
+                <span>HQM</span>
+              </span>
+              <span id="hqmOreLabel">0 Ore</span>
             </div>
-            <div class="result-chip-value" id="hqmWood">0 wood</div>
+            <div class="result-chip-value" id="hqmWood">0 Wood</div>
           </div>
 
           <div class="result-chip">
             <div class="result-chip-header">
-              <span><span class="emoji">⏱️</span> Est. burn time</span>
-              <span style="color:var(--text-muted); font-size:0.72rem;">~2.5s per wood</span>
+              <span class="left">
+                <span class="icon">⏱️</span>
+                <span id="burnLabel">Burn Time</span>
+              </span>
+              <span style="color:var(--text-muted); font-size:0.68rem;" id="burnHint">
+                ≈ 2.5s / Wood (Small)
+              </span>
             </div>
             <div class="result-chip-value" id="burnTime">0s</div>
           </div>
         </div>
 
         <div class="ratios-row">
-          <div class="ratio-pill">Metal: ~1.67 wood / ore</div>
-          <div class="ratio-pill">Sulfur: ~0.83 wood / ore</div>
-          <div class="ratio-pill">HQM: ~3.33 wood / ore</div>
+          <div class="ratio-pill" id="ratioMetal">Metal ≈ 1.67 Wood / Ore</div>
+          <div class="ratio-pill" id="ratioSulfur">Sulfur ≈ 0.83 Wood / Ore</div>
+          <div class="ratio-pill" id="ratioHqm">HQM ≈ 3.33 Wood / Ore</div>
+        </div>
+
+        <!-- Stacks & Per-slot cards -->
+        <div class="stacks-row">
+          <div class="stacks-card">
+            <div class="stacks-header">
+              <span class="left">
+                <span class="icon">📦</span>
+                <span>Wood Stacks</span>
+              </span>
+              <span id="stackSlotsLabel">0 slots</span>
+            </div>
+            <div class="stacks-body">
+              <span class="stacks-main" id="stackBreakdown">0 × 1000 + 0</span>
+              <span class="stacks-note" id="stackNote">
+                Assumes 1000 Wood Vanilla Rust stack size. Electric Furnace always uses 0 Wood.
+              </span>
+            </div>
+          </div>
+
+          <div class="stacks-card" id="slotCard">
+            <div class="stacks-header">
+              <span class="left">
+                <span class="icon">🎛️</span>
+                <span>Per Furnace Slot</span>
+              </span>
+              <span id="slotTypeLabel">Small Furnace</span>
+            </div>
+            <div class="stacks-body">
+              <span class="stacks-main" id="slotBreakdown">
+                Per-slot breakdown is most useful on Large or Electric Furnaces.
+              </span>
+              <span class="stacks-note" id="slotNote">
+                Switch to Large or Electric to see Ore per raw input slot.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="copy-row">
+          <button class="copy-button" id="copy-summary" type="button">
+            <span class="icon">📋</span>
+            <span>Copy Summary</span>
+          </button>
+          <div class="copy-status" id="copyStatus"></div>
         </div>
 
         <div class="footer-note">
-          <span>Small furnace only • vanilla ratios</span>
-          <span class="seed">best used while door-camping 🌚</span>
+          <span id="footerText">Uses Rust vanilla Small Furnace conversions.</span>
+          <span class="seed">
+            Created by stache •
+            <a href="https://github.com/stacheboi/" target="_blank" rel="noopener noreferrer">
+              github.com/stacheboi
+            </a>
+          </span>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    // Ratios (small furnace, vanilla Rust)
-    const METAL_RATIO = 5 / 3;   // 5 wood -> 3 metal ore
-    const SULFUR_RATIO = 5 / 6;  // 5 wood -> 6 sulfur ore
-    const HQM_RATIO = 10 / 3;    // 10 wood -> 3 hqm ore
+    // Furnace type
+    let furnaceType = "small";
+
+    // Store last inputs & summary
+    let lastM = 0, lastS = 0, lastH = 0;
+    let currentSummary = "No Ore entered yet.";
+
+    // Vanilla Wood stack size
+    const WOOD_STACK_SIZE = 1000;
+
+    // Ratios (Wood per Ore) by furnace type
+    const RATIOS = {
+      small: {
+        metal: 5 / 3,     // 5 Wood -> 3 Metal Ore
+        sulfur: 5 / 6,    // 5 Wood -> 6 Sulfur Ore
+        hqm: 10 / 3       // 10 Wood -> 3 HQM Ore
+      },
+      large: {
+        metal: 5 / 15,    // 5 Wood -> 15 Metal Ore
+        sulfur: 2.5 / 15, // 2.5 Wood -> 15 Sulfur Ore
+        hqm: 10 / 15      // 10 Wood -> 15 HQM Ore
+      },
+      electric: {
+        metal: 0,
+        sulfur: 0,
+        hqm: 0
+      }
+    };
+
+    // Burn seconds per Wood (approx)
+    const BURN_SECONDS_PER_WOOD = {
+      small: 2.5,
+      large: 3.3
+    };
+
+    // Electric Furnace seconds per Ore (approx from guides)
+    const ELECTRIC_SECONDS_PER_ORE = {
+      metal: 2,  // 4s per 2 Metal Ore
+      sulfur: 1, // 2s per 2 Sulfur Ore
+      hqm: 4     // 8s per 2 HQM Ore
+    };
 
     const metalInput = document.getElementById("metal");
     const sulfurInput = document.getElementById("sulfur");
-    const hqmInput = document.getElementById("hqm");
+    const hqmInput   = document.getElementById("hqm");
 
-    const totalWoodEl = document.getElementById("totalWood");
-    const metalWoodEl = document.getElementById("metalWood");
-    const sulfurWoodEl = document.getElementById("sulfurWood");
-    const hqmWoodEl = document.getElementById("hqmWood");
+    const totalWoodEl   = document.getElementById("totalWood");
+    const metalWoodEl   = document.getElementById("metalWood");
+    const sulfurWoodEl  = document.getElementById("sulfurWood");
+    const hqmWoodEl     = document.getElementById("hqmWood");
 
-    const metalOreLabel = document.getElementById("metalOreLabel");
+    const metalOreLabel  = document.getElementById("metalOreLabel");
     const sulfurOreLabel = document.getElementById("sulfurOreLabel");
-    const hqmOreLabel = document.getElementById("hqmOreLabel");
+    const hqmOreLabel    = document.getElementById("hqmOreLabel");
 
-    const burnTimeEl = document.getElementById("burnTime");
-    const burnSummaryEl = document.getElementById("burnSummary");
+    const burnTimeEl     = document.getElementById("burnTime");
+    const burnSummaryEl  = document.getElementById("burnSummary");
     const sessionLabelEl = document.getElementById("sessionLabel");
-    const warningEl = document.getElementById("warning");
+    const warningEl      = document.getElementById("warning");
 
-    const presetMetalBtn = document.getElementById("preset-metal");
+    const presetMetalBtn  = document.getElementById("preset-metal");
     const presetSulfurBtn = document.getElementById("preset-sulfur");
-    const presetClearBtn = document.getElementById("preset-clear");
+    const presetClearBtn  = document.getElementById("preset-clear");
+
+    const btnSmall    = document.getElementById("btn-small");
+    const btnLarge    = document.getElementById("btn-large");
+    const btnElectric = document.getElementById("btn-electric");
+
+    const furnaceLabelEl = document.getElementById("furnaceLabel");
+    const subtitleTextEl = document.getElementById("subtitleText");
+    const totalLabelEl   = document.getElementById("totalLabel");
+    const totalUnitEl    = document.getElementById("totalUnit");
+    const burnLabelEl    = document.getElementById("burnLabel");
+    const burnHintEl     = document.getElementById("burnHint");
+    const footerTextEl   = document.getElementById("footerText");
+
+    const tagMetalEl  = document.getElementById("tagMetal");
+    const tagSulfurEl = document.getElementById("tagSulfur");
+    const tagHqmEl    = document.getElementById("tagHqm");
+
+    const ratioMetalEl  = document.getElementById("ratioMetal");
+    const ratioSulfurEl = document.getElementById("ratioSulfur");
+    const ratioHqmEl    = document.getElementById("ratioHqm");
+
+    const copyBtn       = document.getElementById("copy-summary");
+    const copyStatusEl  = document.getElementById("copyStatus");
+
+    // Stacks & per-slot elements
+    const stackSlotsLabelEl = document.getElementById("stackSlotsLabel");
+    const stackBreakdownEl  = document.getElementById("stackBreakdown");
+    const stackNoteEl       = document.getElementById("stackNote");
+
+    const slotTypeLabelEl   = document.getElementById("slotTypeLabel");
+    const slotBreakdownEl   = document.getElementById("slotBreakdown");
+    const slotNoteEl        = document.getElementById("slotNote");
 
     function sanitizeNumber(value) {
       if (value === "" || value === null || isNaN(value)) return 0;
@@ -552,23 +939,23 @@
     }
 
     function formatOreLabel(count) {
-      if (count === 0) return "0 ore";
-      if (count === 1) return "1 ore";
-      return count.toLocaleString() + " ore";
+      if (count === 0) return "0 Ore";
+      if (count === 1) return "1 Ore";
+      return count.toLocaleString() + " Ore";
     }
 
     function formatWoodLabel(count) {
-      return count.toLocaleString() + " wood";
+      return count.toLocaleString() + " Wood";
     }
 
-    function formatTimeFromWood(wood) {
-      // Rough: ~2.5 seconds burn per wood (visual/hud-friendly; not exact frame math)
-      const seconds = Math.round(wood * 2.5);
-      if (seconds < 60) return seconds + "s";
-      const mins = Math.floor(seconds / 60);
-      const rem = seconds % 60;
+    function formatTimeFromSeconds(seconds) {
+      const s = Math.round(seconds);
+      if (s <= 0) return "0s";
+      if (s < 60) return s + "s";
+      const mins = Math.floor(s / 60);
+      const rem  = s % 60;
       if (mins >= 60) {
-        const hours = Math.floor(mins / 60);
+        const hours   = Math.floor(mins / 60);
         const remMins = mins % 60;
         if (remMins === 0) return `${hours}h`;
         return `${hours}h ${remMins}m`;
@@ -577,95 +964,331 @@
       return `${mins}m ${rem}s`;
     }
 
+    function updateFurnaceText() {
+      if (furnaceType === "small") {
+        furnaceLabelEl.textContent = "Small Furnace • Vanilla";
+        subtitleTextEl.innerHTML =
+          'Enter the total Ore you want to smelt. Calculator uses Small Furnace Vanilla Rust ratios and ' +
+          'rounds up. Ratios are shown as <code>Wood → Ore</code>.';
+        totalLabelEl.textContent = "Total Wood Required";
+        totalUnitEl.textContent  = "WOOD";
+        burnLabelEl.textContent  = "Burn Time";
+        burnHintEl.textContent   = "≈ 2.5s / Wood (Small)";
+        footerTextEl.textContent = "Uses Rust vanilla Small Furnace conversions.";
+
+        tagMetalEl.textContent  = "5 Wood → 3 Ore";
+        tagSulfurEl.textContent = "5 Wood → 6 Ore";
+        tagHqmEl.textContent    = "10 Wood → 3 Ore";
+
+        ratioMetalEl.textContent  = "Metal ≈ 1.67 Wood / Ore";
+        ratioSulfurEl.textContent = "Sulfur ≈ 0.83 Wood / Ore";
+        ratioHqmEl.textContent    = "HQM ≈ 3.33 Wood / Ore";
+
+        slotTypeLabelEl.textContent = "Small Furnace";
+      } else if (furnaceType === "large") {
+        furnaceLabelEl.textContent = "Large Furnace • High Efficiency";
+        subtitleTextEl.innerHTML =
+          'Enter how much Ore you want to throw in a Large Furnace. Ratios are much cheaper than Small Furnace. ' +
+          'Ratios are shown as <code>Wood → Ore</code>.';
+        totalLabelEl.textContent = "Total Wood Required";
+        totalUnitEl.textContent  = "WOOD";
+        burnLabelEl.textContent  = "Burn Time";
+        burnHintEl.textContent   = "≈ 3.3s / Wood (Large)";
+        footerTextEl.textContent = "Uses Rust vanilla Large Furnace conversions.";
+
+        tagMetalEl.textContent  = "5 Wood → 15 Ore";
+        tagSulfurEl.textContent = "2.5 Wood → 15 Ore";
+        tagHqmEl.textContent    = "10 Wood → 15 Ore";
+
+        ratioMetalEl.textContent  = "Metal ≈ 0.33 Wood / Ore";
+        ratioSulfurEl.textContent = "Sulfur ≈ 0.17 Wood / Ore";
+        ratioHqmEl.textContent    = "HQM ≈ 0.67 Wood / Ore";
+
+        slotTypeLabelEl.textContent = "Large • 5 raw slots";
+      } else {
+        furnaceLabelEl.textContent = "Electric Furnace • Power Only";
+        subtitleTextEl.innerHTML =
+          'Electric Furnace uses Power (3 Energy) instead of Wood. This mode shows total smelt time based ' +
+          'on your Ore amounts. Wood Required will always be 0.';
+        totalLabelEl.textContent = "Total Wood Required";
+        totalUnitEl.textContent  = "WOOD";
+        burnLabelEl.textContent  = "Smelt Time (Electric)";
+        burnHintEl.textContent   = "Per-Ore timing based on Electric Furnace.";
+        footerTextEl.textContent = "Electric Furnace uses Power, not Wood.";
+
+        tagMetalEl.textContent  = "Power • Metal Ore";
+        tagSulfurEl.textContent = "Power • Sulfur Ore";
+        tagHqmEl.textContent    = "Power • HQM Ore";
+
+        ratioMetalEl.textContent  = "Metal ≈ 2s / Ore";
+        ratioSulfurEl.textContent = "Sulfur ≈ 1s / Ore";
+        ratioHqmEl.textContent    = "HQM ≈ 4s / Ore";
+
+        slotTypeLabelEl.textContent = "Electric • 2 raw slots";
+      }
+    }
+
+    function buildSummary(M, S, H, totalWood, totalSeconds) {
+      const oreParts = [];
+      if (M > 0) oreParts.push(`${M.toLocaleString()} Metal Ore`);
+      if (S > 0) oreParts.push(`${S.toLocaleString()} Sulfur Ore`);
+      if (H > 0) oreParts.push(`${H.toLocaleString()} HQM Ore`);
+      const oreText = oreParts.length ? oreParts.join(", ") : "0 Ore";
+      const timeText = formatTimeFromSeconds(totalSeconds);
+
+      if (furnaceType === "electric") {
+        return `${oreText} in Electric Furnace → ${timeText} total smelt time at 3 Power.`;
+      } else {
+        const furnaceName = furnaceType === "small" ? "Small Furnace" : "Large Furnace";
+        const stackCount  = totalWood === 0 ? 0 : Math.ceil(totalWood / WOOD_STACK_SIZE);
+        const stackLabel  =
+          stackCount === 0 ? "0 stacks" :
+          stackCount === 1 ? "1 stack" : `${stackCount} stacks`;
+        return `${oreText} in ${furnaceName} → ${totalWood.toLocaleString()} Wood (${stackLabel}) • ${timeText} burn time.`;
+      }
+    }
+
+    function updateStacksAndSlots(M, S, H, totalWood) {
+      // --- Wood Stacks card ---
+      if (furnaceType === "electric") {
+        stackSlotsLabelEl.textContent = "0 slots";
+        stackBreakdownEl.textContent  = `0 × ${WOOD_STACK_SIZE} + 0`;
+        stackNoteEl.textContent       = "Electric Furnace uses Power only. Wood stacks are not required.";
+      } else {
+        const fullStacks = Math.floor(totalWood / WOOD_STACK_SIZE);
+        const leftover   = totalWood % WOOD_STACK_SIZE;
+        const slotCount  = totalWood === 0 ? 0 : Math.ceil(totalWood / WOOD_STACK_SIZE);
+
+        stackSlotsLabelEl.textContent = `${slotCount} slot${slotCount === 1 ? "" : "s"}`;
+        stackBreakdownEl.textContent  = `${fullStacks} × ${WOOD_STACK_SIZE} + ${leftover}`;
+        stackNoteEl.textContent       = `Assumes ${WOOD_STACK_SIZE} Wood Vanilla Rust stack size.`;
+      }
+
+      // --- Per Furnace Slot (Ore input slots) ---
+      const totalOre = M + S + H;
+
+      if (totalOre === 0) {
+        slotBreakdownEl.textContent = "Add Ore to see per-slot amounts.";
+        if (furnaceType === "small") {
+          slotNoteEl.textContent = "Per-slot view is less relevant on Small Furnaces.";
+        } else if (furnaceType === "large") {
+          slotNoteEl.textContent = "Large Furnace has 5 raw slot inputs. Fill evenly for optimal throughput.";
+        } else {
+          slotNoteEl.textContent = "Electric Furnace has 2 raw ore slots smelting together.";
+        }
+        return;
+      }
+
+      if (furnaceType === "large") {
+        const rawSlots = 5;
+        const perSlot = totalOre / rawSlots;
+        const perSlotText = (perSlot % 1 === 0) ? perSlot.toLocaleString() : perSlot.toFixed(1);
+        slotBreakdownEl.textContent = `≈ ${perSlotText} Ore per slot (5 slots)`;
+        slotNoteEl.textContent      = `Total Ore: ${totalOre.toLocaleString()} across 5 input slots.`;
+      } else if (furnaceType === "electric") {
+        const rawSlots = 2;
+        const perSlot = totalOre / rawSlots;
+        const perSlotText = (perSlot % 1 === 0) ? perSlot.toLocaleString() : perSlot.toFixed(1);
+        slotBreakdownEl.textContent = `≈ ${perSlotText} Ore per slot (2 slots)`;
+        slotNoteEl.textContent      = `Total Ore: ${totalOre.toLocaleString()} across 2 input slots.`;
+      } else {
+        slotBreakdownEl.textContent =
+          "Small Furnace smelts all input slots; per-slot math is less important.";
+        slotNoteEl.textContent = "Just keep it full and fueled for best results.";
+      }
+    }
+
     function update() {
       warningEl.classList.remove("show");
+      copyStatusEl.textContent = "";
 
-      let M = sanitizeNumber(metalInput.value);
-      let S = sanitizeNumber(sulfurInput.value);
-      let H = sanitizeNumber(hqmInput.value);
+      const originalM = metalInput.value;
+      const originalS = sulfurInput.value;
+      const originalH = hqmInput.value;
 
-      // If inputs were invalid/negative originally, show one subtle warning
+      let M = sanitizeNumber(originalM);
+      let S = sanitizeNumber(originalS);
+      let H = sanitizeNumber(originalH);
+
+      lastM = M;
+      lastS = S;
+      lastH = H;
+
       if (
-        metalInput.value !== "" && Number(metalInput.value) < 0 ||
-        sulfurInput.value !== "" && Number(sulfurInput.value) < 0 ||
-        hqmInput.value !== "" && Number(hqmInput.value) < 0
+        (originalM !== "" && Number(originalM) < 0) ||
+        (originalS !== "" && Number(originalS) < 0) ||
+        (originalH !== "" && Number(originalH) < 0)
       ) {
         warningEl.classList.add("show");
       }
 
-      // Normalize displayed values (remove decimals/negatives typed by user)
-      if (metalInput.value !== "" && Number(metalInput.value) !== M) metalInput.value = M || "";
-      if (sulfurInput.value !== "" && Number(sulfurInput.value) !== S) sulfurInput.value = S || "";
-      if (hqmInput.value !== "" && Number(hqmInput.value) !== H) hqmInput.value = H || "";
+      if (originalM !== "" && Number(originalM) !== M) metalInput.value = M || "";
+      if (originalS !== "" && Number(originalS) !== S) sulfurInput.value = S || "";
+      if (originalH !== "" && Number(originalH) !== H) hqmInput.value   = H || "";
 
-      const woodMetal = Math.ceil(M * METAL_RATIO);
-      const woodSulfur = Math.ceil(S * SULFUR_RATIO);
-      const woodHqm = Math.ceil(H * HQM_RATIO);
+      let woodMetal = 0;
+      let woodSulfur = 0;
+      let woodHqm = 0;
+      let totalWood = 0;
+      let totalSeconds = 0;
 
-      const totalWood = woodMetal + woodSulfur + woodHqm;
+      if (furnaceType === "electric") {
+        // No Wood, just time based on Ore
+        totalWood = 0;
+        woodMetal  = 0;
+        woodSulfur = 0;
+        woodHqm    = 0;
 
-      // Update result labels
-      metalOreLabel.textContent = formatOreLabel(M);
+        totalSeconds =
+          M * ELECTRIC_SECONDS_PER_ORE.metal +
+          S * ELECTRIC_SECONDS_PER_ORE.sulfur +
+          H * ELECTRIC_SECONDS_PER_ORE.hqm;
+      } else {
+        const r = RATIOS[furnaceType];
+
+        woodMetal  = Math.ceil(M * r.metal);
+        woodSulfur = Math.ceil(S * r.sulfur);
+        woodHqm    = Math.ceil(H * r.hqm);
+
+        totalWood = woodMetal + woodSulfur + woodHqm;
+
+        const secPerWood = BURN_SECONDS_PER_WOOD[furnaceType];
+        totalSeconds = totalWood * secPerWood;
+      }
+
+      metalOreLabel.textContent  = formatOreLabel(M);
       sulfurOreLabel.textContent = formatOreLabel(S);
-      hqmOreLabel.textContent = formatOreLabel(H);
+      hqmOreLabel.textContent    = formatOreLabel(H);
 
-      metalWoodEl.textContent = formatWoodLabel(woodMetal);
+      metalWoodEl.textContent  = formatWoodLabel(woodMetal);
       sulfurWoodEl.textContent = formatWoodLabel(woodSulfur);
-      hqmWoodEl.textContent = formatWoodLabel(woodHqm);
+      hqmWoodEl.textContent    = formatWoodLabel(woodHqm);
 
       totalWoodEl.textContent = totalWood.toLocaleString();
+      burnTimeEl.textContent  = formatTimeFromSeconds(totalSeconds);
 
-      burnTimeEl.textContent = totalWood === 0 ? "0s" : formatTimeFromWood(totalWood);
+      // Update stacks & per-slot info
+      updateStacksAndSlots(M, S, H, totalWood);
 
-      if (totalWood === 0) {
-        burnSummaryEl.textContent = "Add ore to see burn time & efficiency.";
+      if (M + S + H === 0) {
+        burnSummaryEl.textContent = "Add Ore to calculate burn time and stack info.";
         sessionLabelEl.textContent = "Waiting for input…";
+        currentSummary = "No Ore entered. Add Ore to generate a summary.";
       } else {
-        burnSummaryEl.textContent =
-          `Roughly ${formatTimeFromWood(totalWood)} of burn time. Always bring a tiny bit extra for furnace start/stop wiggle.`;
-        const stacksText =
-          totalWood < 1000
-            ? `${Math.ceil(totalWood / 100)} slots of wood`
-            : `${(totalWood / 1000).toFixed(2)}k wood total`;
+        if (furnaceType === "electric") {
+          burnSummaryEl.textContent =
+            `Approx. ${formatTimeFromSeconds(totalSeconds)} of total smelt time at 3 Power.`;
+          sessionLabelEl.textContent = "Electric Furnace • 3 Power Required";
+        } else {
+          const stackCount =
+            totalWood === 0 ? 0 : Math.ceil(totalWood / WOOD_STACK_SIZE);
+          const stackLabel =
+            stackCount === 0 ? "0 stacks" :
+            stackCount === 1 ? "1 stack" : `${stackCount} stacks`;
 
-        sessionLabelEl.textContent = `Session: ${stacksText}`;
+          burnSummaryEl.textContent =
+            `Approx. ${formatTimeFromSeconds(totalSeconds)} of burn time. Budget around ${stackLabel} of Wood.`;
+          sessionLabelEl.textContent =
+            `${totalWood.toLocaleString()} Wood • ${stackLabel}`;
+        }
+        currentSummary = buildSummary(M, S, H, totalWood, totalSeconds);
       }
     }
 
-    // Preset buttons
+    // Presets
     presetMetalBtn.addEventListener("click", () => {
-      metalInput.value = 600;
+      metalInput.value  = 600;
       sulfurInput.value = "";
-      hqmInput.value = "";
+      hqmInput.value    = "";
       update();
     });
 
     presetSulfurBtn.addEventListener("click", () => {
-      metalInput.value = "";
+      metalInput.value  = "";
       sulfurInput.value = 1200;
-      hqmInput.value = "";
+      hqmInput.value    = "";
       update();
     });
 
     presetClearBtn.addEventListener("click", () => {
-      metalInput.value = "";
+      metalInput.value  = "";
       sulfurInput.value = "";
-      hqmInput.value = "";
+      hqmInput.value    = "";
       update();
     });
 
-    // Live update on input
     [metalInput, sulfurInput, hqmInput].forEach((el) => {
       el.addEventListener("input", update);
       el.addEventListener("blur", update);
     });
 
+    // Furnace toggle handlers
+    function setFurnaceType(type) {
+      furnaceType = type;
+      [btnSmall, btnLarge, btnElectric].forEach(btn => btn.classList.remove("active"));
+      if (type === "small") btnSmall.classList.add("active");
+      else if (type === "large") btnLarge.classList.add("active");
+      else btnElectric.classList.add("active");
+
+      updateFurnaceText();
+      update();
+    }
+
+    btnSmall.addEventListener("click", () => setFurnaceType("small"));
+    btnLarge.addEventListener("click", () => setFurnaceType("large"));
+    btnElectric.addEventListener("click", () => setFurnaceType("electric"));
+
+    // Copy summary handler
+    copyBtn.addEventListener("click", () => {
+      if (lastM + lastS + lastH === 0) {
+        copyStatusEl.textContent = "Add Ore first, then copy the summary.";
+        return;
+      }
+
+      const textToCopy = currentSummary || "No summary available.";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => {
+            copyStatusEl.textContent = "Summary copied to clipboard.";
+          })
+          .catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = textToCopy;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+              document.execCommand("copy");
+              copyStatusEl.textContent = "Summary copied to clipboard.";
+            } catch (e) {
+              copyStatusEl.textContent = "Could not copy summary.";
+            }
+            document.body.removeChild(ta);
+          });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          copyStatusEl.textContent = "Summary copied to clipboard.";
+        } catch (e) {
+          copyStatusEl.textContent = "Could not copy summary.";
+        }
+        document.body.removeChild(ta);
+      }
+    });
+
     // Initial render
+    updateFurnaceText();
     update();
   </script>
 </body>
 </html>
-
-
-
-
