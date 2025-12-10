@@ -487,6 +487,18 @@
         font-size: 0.65rem;
       }
 
+      .calc-note {
+        margin-top: 8px;
+        font-size: 0.65rem;
+        color: #fbbf24;
+        background: rgba(0, 0, 0, 0.35);
+        padding: 6px 10px;
+        border-radius: 6px;
+        border-left: 3px solid #fbbf24;
+        text-align: left;
+        font-family: Consolas, monospace;
+      }
+
       .stacks-row {
         margin-top: 10px;
         display: grid;
@@ -833,6 +845,11 @@
             </div>
             <div class="ratio-pill" id="ratioHqm">HQM ≈ 3.33 Wood / Ore</div>
           </div>
+          <p id="calcNote" class="calc-note">
+            ⚠️ Wood values are slightly overestimated on purpose to prevent
+            under-fueling. Rust furnaces smelt in ticks, so real in-game results
+            may vary slightly.
+          </p>
 
           <div class="stacks-row">
             <div class="stacks-card">
@@ -1086,6 +1103,14 @@
           ratioHqmEl.textContent = "HQM ≈ 4s / Ore";
 
           slotTypeLabelEl.textContent = "Electric • 2 raw slots";
+        }
+        const calcNoteEl = document.getElementById("calcNote");
+
+        // Hide note on electric furnace, show otherwise
+        if (furnaceType === "electric") {
+          calcNoteEl.style.display = "none";
+        } else {
+          calcNoteEl.style.display = "block";
         }
       }
 
